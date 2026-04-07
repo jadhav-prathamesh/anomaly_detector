@@ -1,0 +1,7 @@
+2026-04-07 11:00:01 INFO api-gateway status=200 response_time=118ms request accepted
+2026-04-07 11:00:05 INFO payments status=200 response_time=132ms request completed
+2026-04-07 11:00:11 WARN orders status=429 response_time=260ms dependency latency elevated
+2026-04-07 11:00:17 ERROR worker status=500 response_time=1400ms write failed during batch job
+2026-04-07 11:00:22 ERROR payments Request timed out after 30s while calling inventory-service
+2026-04-07 11:00:29 INFO auth status=200 response_time=121ms login processed
+2026-04-07 11:00:36 CRITICAL api-gateway status=503 response_time=2200ms upstream unavailable
