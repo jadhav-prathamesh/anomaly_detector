@@ -1,15 +1,41 @@
 # AI-Based Log Anomaly Detection System
 
-This project is a lightweight, production-ready-lite anomaly detection system for operational logs. It uses `IsolationForest` as an unsupervised baseline, supports CSV and raw log ingestion, and is designed to stay easy to run, extend, and integrate into DevOps workflows.
+A practical anomaly detection project for operational logs built with Python and `IsolationForest`.
 
-The implementation focuses on practical signal extraction rather than heavy ML infrastructure:
+The goal of this project is to keep log anomaly detection lightweight, understandable, and useful for real engineering workflows. It supports CSV and raw log ingestion, extracts operational features, and flags unusual behavior without requiring labeled training data.
 
-- parses CSV and raw `.log` files
-- engineers request-rate and spike-oriented features
-- trains and loads an Isolation Forest model
-- assigns `NORMAL` or `ANOMALY` labels plus severity levels
-- supports chunked detection to simulate near real-time processing
-- saves anomaly output to `anomalies.csv`
+## Highlights
+
+- Parses CSV datasets and raw `.log` files
+- Builds request-rate and spike-oriented features
+- Trains and loads an Isolation Forest model
+- Labels events as `NORMAL` or `ANOMALY` with severity levels
+- Supports chunked detection for streaming-style workflows
+- Exports detected anomalies to `anomalies.csv`
+
+## Why This Project
+
+Many anomaly detection examples are either too academic or too infrastructure-heavy for local experimentation. This project focuses on a middle ground: a clean, modular baseline that is easy to run, inspect, and extend for DevOps and monitoring use cases.
+
+## Quick Start
+
+Install the core dependency:
+
+```powershell
+python -m pip install scikit-learn
+```
+
+Run detection on the bundled sample dataset:
+
+```powershell
+python main.py --detect anomaly_detector/data/dataset.csv
+```
+
+Run detection on sample raw logs in streaming-style mode:
+
+```powershell
+python main.py --detect anomaly_detector/data/sample_stream.log --stream --chunk-size 3
+```
 
 ## Repository Layout
 
@@ -86,12 +112,6 @@ Requirements:
 - `scikit-learn`
 - `numpy`
 - `kagglehub` if you want the Kaggle OpenStack workflow
-
-Install the core dependency:
-
-```powershell
-python -m pip install scikit-learn
-```
 
 Optional Kaggle helper:
 
