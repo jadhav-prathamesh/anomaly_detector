@@ -97,47 +97,46 @@ timestamp            service        resp_ms  status req_rate err_rate      spike
 
 ## 🏗️ Architecture
 
-```
-                    ┌─────────────────────────────────────┐
-                    │          Input Sources               │
-                    │  ┌────────┐ ┌──────────┐ ┌────────┐ │
-                    │  │  CSV   │ │ Raw Logs │ │Kaggle  │ │
-                    │  │ Dataset│ │ (.log)   │ │Dataset │ │
-                    │  └────┬───┘ └────┬─────┘ └────┬───┘ │
-                    └───────┼──────────┼────────────┼──────┘
-                            │          │            │
-                    ┌───────▼──────────▼────────────▼──────┐
-                    │         Parser Layer                 │
-                    │  ┌────────┐ ┌──────────┐ ┌────────┐ │
-                    │  │  CSV   │ │ OpenStack│ │ Hadoop │ │
-                    │  │ Parser │ │  Parser  │ │ Parser │ │
-                    │  └────────┘ └──────────┘ └────────┘ │
-                    └────────────────┬─────────────────────┘
-                                     │
-                    ┌────────────────▼─────────────────────┐
-                    │      Feature Engineering             │
-                    │  • response_time    • status_code    │
-                    │  • error_flag       • request_rate   │
-                    │  • error_rate       • rolling_avg    │
-                    │  • response_delta   • 5xx_count      │
-                    │  • spike_score                       │
-                    └────────────────┬─────────────────────┘
-                                     │
-                    ┌────────────────▼─────────────────────┐
-                    │   Isolation Forest Pipeline          │
-                    │  ┌────────────────────────────────┐  │
-                    │  │ StandardScaler → IsolationForest│  │
-                    │  │  (contamination: auto-tuned)    │  │
-                    │  └────────────────────────────────┘  │
-                    └────────────────┬─────────────────────┘
-                                     │
-                    ┌────────────────▼─────────────────────┐
-                    │      Output Layer                    │
-                    │  ┌────────┐ ┌────────┐ ┌──────────┐ │
-                    │  │ CLI    │ │ CSV    │ │ Alerts   │ │
-                    │  │ Report │ │ Export │ │ (HIGH)   │ │
-                    │  └────────┘ └────────┘ └──────────┘ │
-                    └─────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Input["📂 Input Sources"]
+        direction LR
+        CSV["CSV Dataset"]
+        RAW["Raw Logs (.log)"]
+        KAG["Kaggle Dataset"]
+    end
+
+    subgraph Parse["🔧 Parser Layer"]
+        CP["CSV Parser"]
+        OP["OpenStack Parser"]
+        HP["Hadoop Parser"]
+    end
+
+    subgraph Feature["📊 Feature Engineering"]
+        F1["response_time"]
+        F2["status_code"]
+        F3["error_flag"]
+        F4["request_rate"]
+        F5["error_rate"]
+        F6["rolling_avg"]
+        F7["response_delta"]
+        F8["5xx_count"]
+        F9["spike_score"]
+    end
+
+    subgraph Model["🧠 Isolation Forest Pipeline"]
+        SC["StandardScaler"]
+        IF["IsolationForest<br/>(auto-tuned contamination)"]
+        SC --> IF
+    end
+
+    subgraph Output["📤 Output Layer"]
+        CLI["CLI Report"]
+        CSV_OUT["CSV Export"]
+        ALERTS["Alerts (HIGH)"]
+    end
+
+    Input --> Parse --> Feature --> Model --> Output
 ```
 
 ---
