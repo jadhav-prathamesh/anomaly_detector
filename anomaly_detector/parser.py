@@ -74,7 +74,7 @@ def _parse_timestamp(value: str) -> datetime:
     raise ValueError(f"Unsupported timestamp format: {value}")
 
 
-def parse_csv_logs(path: Path) -> list[ParsedRecord]:
+def parse_csv_logs(path: Path, max_lines: int | None = None) -> list[ParsedRecord]:
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         fieldnames = reader.fieldnames or []
@@ -90,7 +90,7 @@ def parse_csv_logs(path: Path) -> list[ParsedRecord]:
             )
 
         rows: list[ParsedRecord] = []
-        for row in reader:
+        for index, row in enumerate(reader, start=1):
             try:
                 timestamp = _parse_timestamp(row[timestamp_col])
             except ValueError:
@@ -113,6 +113,8 @@ def parse_csv_logs(path: Path) -> list[ParsedRecord]:
                     expected_anomaly=row.get("expected_anomaly", ""),
                 )
             )
+            if max_lines is not None and index >= max_lines:
+                break
 
     if not rows:
         raise SystemExit(f"Input file is empty or unparseable: {path}")
@@ -211,5 +213,5 @@ def load_logs(path: Path, max_lines: int | None = None) -> list[ParsedRecord]:
     if not path.exists() or not path.is_file():
         raise SystemExit(f"Input file not found: {path}")
     if path.suffix.lower() == ".csv":
-        return parse_csv_logs(path)
+        return parse_csv_logs(path, max_lines=max_lines)
     return parse_raw_logs(path, max_lines=max_lines)

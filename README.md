@@ -1,317 +1,165 @@
 <div align="center">
-  <h1>📊 AI-Based Log Anomaly Detection System</h1>
-  <p><strong>Lightweight Anomaly Detection for Operational Logs</strong></p>
-  <p><em>Train on normal traffic. Detect outliers instantly. No labels required.</em></p>
 
-  <p>
-    <a href="#-highlights"><strong>Highlights</strong></a> •
-    <a href="#-quick-start"><strong>Quick Start</strong></a> •
-    <a href="#-architecture"><strong>Architecture</strong></a> •
-    <a href="#-usage"><strong>Usage</strong></a> •
-    <a href="#-model-design"><strong>Model</strong></a>
-  </p>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:b45309,100:f59e0b&height=175&section=header&text=Log%20Anomaly%20Detector&fontSize=36&fontColor=ffffff&fontAlignY=38&desc=Unsupervised%20Isolation%20Forest%20%C2%B7%20CSV%2C%20Raw%20Logs%20%26%20Streaming%20CLI&descSize=14&descColor=fef3c7&descAlignY=63" width="100%" alt="Log Anomaly Detector Banner"/>
 
-  <p>
-    <img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+">
-    <img src="https://img.shields.io/badge/license-Apache%202.0-green" alt="Apache 2.0">
-    <img src="https://img.shields.io/badge/model-Isolation%20Forest-orange" alt="Isolation Forest">
-    <img src="https://img.shields.io/badge/input-CSV%20%7C%20Raw%20Logs-brightgreen" alt="CSV | Raw Logs">
-    <img src="https://img.shields.io/badge/output-CLI%20%7C%20CSV-blueviolet" alt="CLI | CSV">
-    <img src="https://img.shields.io/badge/PRs-welcome-important" alt="PRs welcome">
-  </p>
+<br/>
+
+[![CI](https://github.com/jadhav-prathamesh/anomaly_detector/actions/workflows/ci.yml/badge.svg?style=for-the-badge)](https://github.com/jadhav-prathamesh/anomaly_detector/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-8%20passing-10b981?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
+[![Explore the diagram](https://img.shields.io/badge/Explore%20the%20diagram-GitDiagram-6d28d9?style=for-the-badge&logo=mermaid&logoColor=white)](https://gitdiagram.com/jadhav-prathamesh/anomaly_detector)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![scikit-learn](https://img.shields.io/badge/Isolation%20Forest-scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](anomaly_detector/model.py)
+[![License](https://img.shields.io/badge/License-Apache%202.0-f59e0b?style=for-the-badge)](LICENSE)
+
+<br/>
+
+**Lightweight unsupervised anomaly detection for operational logs — supports structured CSV, raw application logs (including OpenStack/Hadoop patterns), chunked streaming mode, severity alerts, and CSV export.**
+
+[📐 **Architecture**](#-architecture) &nbsp;·&nbsp;
+[⚙️ **Quick Start**](#-quick-start) &nbsp;·&nbsp;
+[📊 **Verified Output**](#-verified-cli-output) &nbsp;·&nbsp;
+[🔧 **Options**](#-cli-options--configuration) &nbsp;·&nbsp;
+[⚠️ **Limitations**](#-limitations)
+
 </div>
 
 ---
 
-## 💡 Why This Project?
+## 🎯 The Problem
 
-**Every production system generates logs — but most anomaly detection solutions are either too academic or too infrastructure-heavy for local experimentation.**
-
-This project bridges the gap: a clean, modular, production-ready anomaly detection pipeline built on `IsolationForest` that you can run on your laptop, understand fully, and extend for real DevOps and monitoring use cases.
-
-### The Problem
-
-- **Log volume is overwhelming.** Engineers can't manually identify unusual patterns in thousands of log lines per minute.
-- **Labeled data is rare.** Most anomaly detection requires labeled training data. This system uses unsupervised learning.
-- **Existing solutions are heavy.** ELK, Datadog, and Splunk are great — but they're complex, expensive, or cloud-dependent.
-- **Experimentation is hard.** Most tutorials use toy datasets that don't reflect real operational patterns.
-
-### The Solution
-
-A lightweight, unsupervised anomaly detector that:
-
-1. **Parses** CSV datasets and raw `.log` files (including OpenStack and Hadoop formats)
-2. **Extracts** meaningful features — response times, error rates, request rates, spike scores
-3. **Trains** an Isolation Forest model with automatic contamination tuning
-4. **Detects** anomalies in streaming or batch mode
-5. **Exports** structured results to CSV
+Operational incidents rarely come with pre-labeled training data. Threshold alerts miss subtle combinations of latency spikes, error bursts, and request-rate changes. This CLI tool extracts **9 rolling operational features** from CSV or raw logs, fits a **StandardScaler + Isolation Forest** pipeline, assigns `HIGH` / `MEDIUM` / `LOW` severities, and writes scored anomalies to CSV.
 
 ---
 
-## ✨ Highlights
-
-- 🤖 **Unsupervised learning** — no labeled data required, works out of the box
-- 📂 **Multi-format parsing** — CSV, raw logs, OpenStack, Hadoop, generic application logs
-- 📈 **Rich feature engineering** — 9 features per record including rolling averages, spike scores, error rates
-- ⚡ **Streaming detection** — process logs in chunks for near-real-time scoring
-- 🎯 **Auto-contamination tuning** — finds optimal threshold using F1 score when labels exist
-- 📊 **Severity scoring** — HIGH / MEDIUM / LOW severity based on anomaly score
-- 🔌 **Kaggle integration** — optional helper for OpenStack log datasets
-- 📁 **CSV export** — structured anomaly reports for downstream analysis
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- **Python 3.10+** — [Download](https://www.python.org/downloads/)
-- **scikit-learn** — `python -m pip install scikit-learn`
-
-### Get Started in 30 Seconds
-
-```bash
-# Clone and install
-git clone https://github.com/jadhav-prathamesh/anomaly_detector.git
-cd anomaly_detector
-python -m pip install scikit-learn
-
-# Run detection on bundled sample dataset
-python -m anomaly_detector --detect anomaly_detector/data/dataset.csv
-```
-
-### Expected Output
-
-```text
-Detection Results
-Records analyzed: 250
-Anomalies detected: 4
-
-timestamp            service        resp_ms  status req_rate err_rate      spike    score severity
-2026-03-15 14:23:45  api-gateway      2450.0    500     45.0     0.60    12345.6 -0.7124    HIGH
-2026-03-15 14:45:12  payment-svc      3200.0    503     38.0     0.55    15200.3 -0.7345    HIGH
-...
-```
-
----
-
-## 🏗️ Architecture
+## 📐 Architecture
 
 ```mermaid
-flowchart TB
-    subgraph Input["📂 Input Sources"]
-        direction LR
-        CSV["CSV Dataset"]
-        RAW["Raw Logs (.log)"]
-        KAG["Kaggle Dataset"]
-    end
+flowchart LR
+    classDef input fill:#334155,stroke:#94a3b8,color:#ffffff,stroke-width:1.5px
+    classDef proc fill:#1d4ed8,stroke:#93c5fd,color:#ffffff,stroke-width:1.5px
+    classDef model fill:#b45309,stroke:#fcd34d,color:#ffffff,stroke-width:2px
+    classDef out fill:#047857,stroke:#6ee7b7,color:#ffffff,stroke-width:1.5px
 
-    subgraph Parse["🔧 Parser Layer"]
-        CP["CSV Parser"]
-        OP["OpenStack Parser"]
-        HP["Hadoop Parser"]
-    end
+    In["CSV / Raw Logs<br/>(incl. OpenStack, Hadoop)"]:::input
+    Parse["parser.py<br/>load_logs() + max_lines"]:::proc
+    Feat["features.py<br/>9 minute-bucket &amp;<br/>rolling window features"]:::proc
+    Model["model.py<br/>StandardScaler +<br/>IsolationForest (200 trees)"]:::model
+    Alert["alerts.py<br/>Report + HIGH alerts<br/>+ CSV export"]:::out
 
-    subgraph Feature["📊 Feature Engineering"]
-        F1["response_time"]
-        F2["status_code"]
-        F3["error_flag"]
-        F4["request_rate"]
-        F5["error_rate"]
-        F6["rolling_avg"]
-        F7["response_delta"]
-        F8["5xx_count"]
-        F9["spike_score"]
-    end
+    In --> Parse --> Feat --> Model --> Alert
+```
 
-    subgraph Model["🧠 Isolation Forest Pipeline"]
-        SC["StandardScaler"]
-        IF["IsolationForest<br/>(auto-tuned contamination)"]
-        SC --> IF
-    end
+### Extracted Features (`FEATURE_COLUMNS`)
+`response_time`, `status_code`, `error_flag`, `request_rate`, `error_rate`, `rolling_response_avg` *(window = 5)*, `response_delta`, `status_5xx_count`, `spike_score`.
 
-    subgraph Output["📤 Output Layer"]
-        CLI["CLI Report"]
-        CSV_OUT["CSV Export"]
-        ALERTS["Alerts (HIGH)"]
-    end
+---
 
-    Input --> Parse --> Feature --> Model --> Output
+## ⚙️ Quick Start
+
+```bash
+git clone https://github.com/jadhav-prathamesh/anomaly_detector.git
+cd anomaly_detector
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+
+# 1. Train on bundled CSV (22 records)
+python main.py --train --model-path anomaly_detector/models/model.pkl
+
+# 2. Score raw logs in streaming chunks
+python main.py --detect anomaly_detector/data/sample_stream.log --stream --chunk-size 4 --output anomalies.csv
+
+# 3. Run unit tests
+python -m pytest tests/ -v
+```
+
+### Run with Docker *(optional)*
+
+```bash
+docker build -t anomaly-detector .
+docker run --rm anomaly-detector --train --model-path /tmp/model.pkl
+```
+
+> *Note:* Docker is not installed on the authoring machine, so verify `docker build` in a Docker-enabled environment.
+
+---
+
+## 📊 Verified CLI Output
+
+Output from running `--train` on `anomaly_detector/data/dataset.csv` and `--detect --stream --chunk-size 4` on `anomaly_detector/data/sample_stream.log`:
+
+```text
+Training complete: 22 records processed
+Selected contamination: 0.100
+
+Chunk 1 — Records analyzed: 4 | Anomalies detected: 1
+  2026-04-07 11:00:17 worker      1400.0ms  500  score=-0.6803  HIGH
+
+Chunk 2 — Records analyzed: 3 | Anomalies detected: 3
+  2026-04-07 11:00:22 payments   30000.0ms  500  score=-0.6915  HIGH
+  2026-04-07 11:00:36 api-gateway 2200.0ms  503  score=-0.6915  HIGH
+  2026-04-07 11:00:29 auth         121.0ms  200  score=-0.6499  MEDIUM
 ```
 
 ---
 
-## 📖 Usage
+## 🔧 CLI Options & Configuration
 
-### 🔹 Train a Model
+No API keys or `.env` files are required (optional `--train-kaggle` / `--detect-kaggle` requires installing the `kaggle` extra and Kaggle credentials).
 
-```bash
-# Train on bundled sample dataset
-python -m anomaly_detector --train --input anomaly_detector/data/dataset.csv
-
-# Train with custom contamination
-python -m anomaly_detector --train --input data.csv --contamination 0.08
-```
-
-### 🔹 Detect Anomalies
-
-```bash
-# Detect on bundled dataset
-python -m anomaly_detector --detect anomaly_detector/data/dataset.csv
-
-# Detect on raw logs in streaming mode
-python -m anomaly_detector --detect anomaly_detector/data/sample_stream.log --stream --chunk-size 3
-
-# Save results to custom path
-python -m anomaly_detector --detect data.log --output results.csv
-```
-
-### 🔹 Kaggle OpenStack Workflow
-
-```bash
-# Train on OpenStack normal logs
-python -m anomaly_detector --train-kaggle --kaggle-source openstack --kaggle-max-lines 4000
-
-# Detect anomalies on OpenStack abnormal logs
-python -m anomaly_detector --detect-kaggle --kaggle-source openstack --kaggle-max-lines 3000 --stream --chunk-size 500
-```
-
-### 🔹 Package Mode
-
-```bash
-# Use the package directly
-python -m anomaly_detector --detect anomaly_detector/data/dataset.csv
-```
+| Flag | Default | Purpose |
+| :--- | :--- | :--- |
+| `--train` | `false` | Train and save a new Isolation Forest `ModelBundle` |
+| `--detect [PATH]` | `dataset.csv` | Score CSV or raw log file |
+| `--input PATH` | `dataset.csv` | Training file path for `--train` |
+| `--model-path PATH` | `anomaly_detector/models/model.pkl` | Saved model pickle path |
+| `--output PATH` | `anomalies.csv` | Output CSV for detected anomalies |
+| `--contamination FLOAT` | `0.12` | Fallback contamination (auto-tuned when labels exist) |
+| `--stream` / `--chunk-size N` | `false` / `5` | Chunked scoring simulation |
+| `--max-lines N` | `None` | Optional cap on lines parsed (CSV & raw logs) |
+| `--train-kaggle` / `--detect-kaggle` | `false` | Optional Kaggle dataset download workflow |
 
 ---
 
-## 🧠 Model Design
+## 📂 Project Structure
 
-The detector uses **Isolation Forest** with `StandardScaler` in a small pipeline:
-
-### Why Isolation Forest?
-
-- **Fast** — linear time complexity, ideal for baseline anomaly detection
-- **Unsupervised** — no labeled data required
-- **Lightweight** — runs locally, no GPU needed
-- **Interpretable** — anomaly scores map to severity levels
-
-### Feature Engineering
-
-Each log record is transformed into a 9-dimensional feature vector:
-
-| Feature | Description |
-|---------|-------------|
-| `response_time` | Raw response time in ms |
-| `status_code` | HTTP/application status code |
-| `error_flag` | Binary indicator (1 if error) |
-| `request_rate` | Requests per minute bucket |
-| `error_rate` | Error ratio per minute bucket |
-| `rolling_response_avg` | Rolling average of last 5 responses |
-| `response_delta` | Absolute change from previous response |
-| `status_5xx_count` | 5xx errors per minute bucket |
-| `spike_score` | Composite score = delta + error_rate*1000 |
-
-### Auto-Contamination Tuning
-
-When `expected_anomaly` labels exist in the training data, the system automatically tests multiple contamination values (0.05–0.20) and selects the one that maximizes F1 score.
-
----
-
-## 📁 Repository Structure
-
-```
-anomaly_detector/
-├── main.py                          # CLI entrypoint
+```text
+.
+├── .github/workflows/ci.yml        # pytest + CLI train/detect smoke test (Python 3.12)
 ├── anomaly_detector/
-│   ├── __init__.py
-│   ├── __main__.py                  # `python -m anomaly_detector` support
-│   ├── parser.py                    # CSV, raw log, OpenStack, Hadoop parsers
-│   ├── features.py                  # Feature engineering (9 features)
-│   ├── model.py                     # Isolation Forest training, tuning, scoring
-│   ├── alerts.py                    # CLI reporting, CSV export, alerts
-│   ├── kaggle_data.py               # Kaggle OpenStack dataset helper
 │   ├── data/
-│   │   ├── dataset.csv              # Bundled sample dataset (250 records)
-│   │   └── sample_stream.log        # Raw log sample for streaming demo
-│   └── models/
-│       └── model.pkl                # Pre-trained model artifact
-├── .gitignore
-├── LICENSE                          # Apache 2.0
-├── pyproject.toml                   # Package metadata
-├── CONTRIBUTING.md                  # Contribution guidelines
-├── CODE_OF_CONDUCT.md               # Community standards
-├── SECURITY.md                      # Security policy
-└── .github/                         # Issue & PR templates
+│   │   ├── dataset.csv             # Bundled synthetic training CSV (22 rows)
+│   │   └── sample_stream.log       # Bundled raw log sample (7 lines)
+│   ├── alerts.py                   # Console reports, HIGH alerts & CSV export
+│   ├── features.py                 # 9 rolling / minute-bucket feature builders
+│   ├── kaggle_data.py              # Optional Kaggle download helper
+│   ├── main.py                     # CLI argument parsing & orchestration
+│   ├── model.py                    # StandardScaler + IsolationForest pipeline
+│   └── parser.py                   # CSV, generic, OpenStack & Hadoop log parser
+├── tests/
+│   ├── test_parser.py              # CSV aliases, max_lines, raw logs & error paths
+│   └── test_pipeline.py            # Feature buckets, train/save/load/predict & alerts
+├── main.py                         # Root entrypoint wrapper
+├── Dockerfile
+├── pyproject.toml                  # Standard setuptools.build_meta packaging
+└── LICENSE                         # Apache 2.0
 ```
 
 ---
 
-## ⚙️ CLI Options
+## ⚠️ Limitations
 
-| Flag | Description | Default |
-|------|-------------|---------|
-| `--train` | Train and save a new model | off |
-| `--detect` | Detect anomalies in file | off |
-| `--input` | Training input file | `dataset.csv` |
-| `--model-path` | Path to model pickle | `models/model.pkl` |
-| `--output` | CSV path for anomalies | `anomalies.csv` |
-| `--contamination` | Fallback contamination value | `0.12` |
-| `--stream` | Process in chunks (streaming mode) | off |
-| `--chunk-size` | Chunk size for streaming mode | `5` |
-| `--max-lines` | Cap on lines parsed | unlimited |
-| `--train-kaggle` | Train on Kaggle OpenStack dataset | off |
-| `--detect-kaggle` | Detect on Kaggle abnormal split | off |
-| `--kaggle-source` | Kaggle source | `openstack` |
-| `--kaggle-max-lines` | Kaggle line cap | `30000` |
-
----
-
-## 🧪 Real-World Scenario
-
-> **Scenario:** An e-commerce platform during Black Friday traffic. Orders are failing, latency is spiking, and the on-call engineer needs to find anomalies fast.
-
-The engineer runs the detector against the last 10 minutes of aggregated logs:
-
-```bash
-python -m anomaly_detector --detect black_friday_traffic.log --stream --chunk-size 10
-```
-
-The detector instantly flags:
-- 🔴 **HIGH severity** — Payment service response times spiking to 3.2s (baseline: 200ms)
-- 🟠 **MEDIUM severity** — Inventory service returning 503 errors at 15% error rate
-- 🔴 **HIGH severity** — Cart service showing 5x normal request rate with correlated errors
-
-The engineer immediately investigates the payment and cart services, discovering a database connection pool exhaustion. Problem identified in seconds, not minutes.
-
----
-
-## 🗺️ Roadmap
-
-- [ ] **Dedicated package** — `pip install anomaly-detector`
-- [ ] **Richer OpenStack & Hadoop features** — more granular extraction
-- [ ] **Model evaluation metrics** — precision, recall, ROC curves
-- [ ] **Markdown/JSON report export** — shareable anomaly reports
-- [ ] **Monitoring hooks** — webhook integration for PagerDuty, Slack
-- [ ] **GitHub Actions CI** — automated testing and model validation
-
----
-
-## 🤝 Contributing
-
-We ❤️ contributions! Whether it's a new parser format, a better feature, or documentation — you're welcome.
-
-👉 See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
-
----
-
-## 📜 License
-
-This project is licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for details.
+- **Tiny bundled dataset (`22` CSV rows, `7` log lines):** Included strictly for quick local verification — real deployments should train on substantially larger normal-traffic windows.
+- **Cross-record delta carry-over:** Because `response_delta = |t_i - t_{i-1}|` is computed globally across sorted records, a healthy line immediately after a `30s` timeout spike (e.g., `auth 121ms 200` above) inherits a large delta and can be flagged as `MEDIUM`.
+- **Optional Kaggle workflow:** Not exercised in CI (requires `kagglehub` extra and network/credentials).
 
 ---
 
 <div align="center">
-  <sub>Built with ❤️ for practical anomaly detection | Made better by the community</sub>
-</div>
 
+Built by [Prathamesh Jadhav](https://github.com/jadhav-prathamesh) · [LinkedIn](https://www.linkedin.com/in/prathmesh--jadhav) · [Apache 2.0 License](LICENSE)
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:f59e0b,50:b45309,100:0f172a&height=85&section=footer" width="100%" alt="Footer Wave"/>
+
+</div>
