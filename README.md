@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:b45309,100:f59e0b&height=175&section=header&text=Log%20Anomaly%20Detector&fontSize=36&fontColor=ffffff&fontAlignY=38&desc=Unsupervised%20Isolation%20Forest%20%C2%B7%20CSV%2C%20Raw%20Logs%20%26%20Streaming%20CLI&descSize=14&descColor=fef3c7&descAlignY=63" width="100%" alt="Log Anomaly Detector Banner"/>
+<img src="assets/banner.svg" width="100%" alt="Log Anomaly Detector Banner"/>
+
+<br/>
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=F59E0B&center=true&vCenter=true&width=680&height=44&lines=Unlabeled%20Logs%20-%3E%209%20Rolling%20%26%20Bucket%20Features;StandardScaler%20%2B%20IsolationForest%20%28200%20Trees%29;CSV%2C%20OpenStack%2C%20Hadoop%20%26%20Streaming%20Mode" alt="Log Anomaly Detector Typing Animation"/>
 
 <br/>
 
@@ -160,6 +164,6 @@ No API keys or `.env` files are required (optional `--train-kaggle` / `--detect-
 
 Built by [Prathamesh Jadhav](https://github.com/jadhav-prathamesh) · [LinkedIn](https://www.linkedin.com/in/prathmesh--jadhav) · [Apache 2.0 License](LICENSE)
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:f59e0b,50:b45309,100:0f172a&height=85&section=footer" width="100%" alt="Footer Wave"/>
+<sub><em>Train on normal traffic · surface latency & 5xx outliers fast.</em></sub>
 
 </div>
